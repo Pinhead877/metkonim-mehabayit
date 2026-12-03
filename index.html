@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="אוסף מתכונים ביתיים בעברית וברוסית · Домашние рецепты на иврите и русском">
+<title>מתכונים מהבית</title>
+<style>
+:root{color-scheme:light;--paper:#fbf7ed;--white:#fffdf7;--ink:#2b2822;--muted:#635a4f;--border:#ded2c0;--accent:#963d2d;--green:#3b4c37;--lightgreen:#e6ebdd}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:1.045rem/1.67 system-ui,Arial,sans-serif}
+.wrap{width:min(100% - 2.25rem,60rem);margin-inline:auto}header{border-block-end:1px solid var(--border)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:.6rem;min-block-size:4rem}
+.brand{font-size:1rem;font-weight:800;text-decoration:none;color:var(--ink)}a,button,input{touch-action:manipulation}
+nav{display:flex;gap:.35rem}nav a,.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.35rem .7rem;border:1px solid var(--border);border-radius:.55rem;background:var(--white);color:var(--ink);text-decoration:none;font:inherit;cursor:pointer}
+nav a[aria-current="true"]{background:var(--green);color:white;border-color:var(--green)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}main{min-height:65vh;padding-block:1.65rem 3rem}
+.hero{padding:clamp(1.4rem,5vw,3.1rem);background:var(--lightgreen);border-radius:1.125rem;border:1px solid #cdd7c6}
+.hero h1,article h1{font-family:Georgia,Arial,serif;line-height:1.12;font-size:clamp(2.25rem,7vw,4rem);margin:.2em 0 .32em}
+.hero p,article .intro{max-width:40rem;margin:.3rem 0;color:var(--muted)}.kicker,.tag{font-weight:700;color:var(--accent);font-size:.88rem}.tag{display:inline-block}
+.catalog{margin-block-start:2rem}.catalog h2{margin:.3rem 0}.catalog label{display:block;color:var(--muted);font-size:.95rem}
+input{width:100%;max-width:29rem;border:1px solid var(--border);border-radius:.55rem;background:var(--white);color:var(--ink);font:inherit;padding:.6rem .8rem;margin:.25rem 0 .9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.9rem}
+.card{display:block;background:var(--white);border:1px solid var(--border);border-radius:.8rem;color:var(--ink);text-decoration:none;padding:1.25rem}
+.card:hover{border-color:var(--accent)}.card h3{font-size:1.28rem;margin:.12rem 0}.card p{margin:.25rem 0;color:var(--muted)}.card .other{font-size:.9rem;color:var(--green);margin-block-start:.65rem}
+.back{display:inline-block;color:var(--accent);margin-bottom:1rem}article{background:var(--white);padding:clamp(1rem,4vw,2.4rem);border:1px solid var(--border);border-radius:1rem}
+.recipehead{border-block-end:1px solid var(--border);padding-block-end:1rem}.stats,.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-block-start:1rem;align-items:center}
+.stats span{padding:.2rem .6rem;background:var(--lightgreen);border-radius:.4rem;color:var(--green)}.cols{display:grid;grid-template-columns:1fr 1.55fr;gap:2rem}.cols h2{font-size:1.24rem;margin-bottom:.45rem}.cols ol,.cols ul{padding-inline-start:1.45rem;margin-block-start:.3rem}.cols li{margin-block-end:.5rem}
+.note{border-inline-start:3px solid var(--accent);padding:.5rem .75rem;background:var(--paper);color:var(--muted)}
+footer{font-size:.88rem;color:var(--muted);border-block-start:1px solid var(--border);padding-block:1rem}
+@media(max-width:640px){.cols{grid-template-columns:1fr;gap:0}.wrap{width:calc(100% - 1.25rem)}}
+@media(max-width:345px){header .wrap{flex-wrap:wrap;padding-block:.45rem}}
+@media print{header,footer,.actions,.back{display:none!important}body,article{background:#fff;color:#000}article{border:0;padding:0}.wrap{width:100%}main{padding:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" id="brand" href="#he"></a><nav id="languages" aria-label="שפה"></nav></div></header>
+<main id="app" class="wrap"><noscript>נדרש להפעיל JavaScript. Для просмотра включите JavaScript.</noscript></main>
+<footer><div id="footer" class="wrap"></div></footer>
+<script>
+'use strict';
+// Add one object per tested recipe. Keep measurements and steps aligned in he and ru.
+const recipes = [{
+ id:'tortilla-pizza', demo:true, minutes:20, servings:8, unit:'pizzas',
+ he:{title:'פיצה טבעונית על טורטייה',description:'בסיס פריך, רוטב עגבניות מהיר ושום גבישי.',ingredients:['8 טורטיות','240 מ״ל עגבניות מרוסקות','כף שמן זית','כפית אורגנו יבש','חצי כפית שום גבישי','רבע כפית מלח, לפי הטעם','200 גרם גבינה טבעונית מגוררת'],steps:['מחממים תנור ל־220 מעלות ומרפדים תבנית בנייר אפייה.','מערבבים עגבניות מרוסקות, שמן זית, אורגנו, שום גבישי ומלח.','מניחים את הטורטיות בשכבה אחת, מורחים שכבה דקה של רוטב ומפזרים גבינה טבעונית. אופים בנגלות לפי הצורך.','אופים 7–10 דקות, עד שהשוליים פריכים. בודקים אחרי 7 דקות ומגישים חם.'],note:'אם הטורטייה דקה במיוחד, אל תעמיסו רוטב. זמן ההכנה לא כולל נגלות נוספות.'},
+ ru:{title:'Веганская пицца на тортилье',description:'Хрустящая основа, быстрый томатный соус и гранулированный чеснок.',ingredients:['8 тортилий','240 мл измельчённых томатов','1 ст. л. оливкового масла','1 ч. л. сушёного орегано','½ ч. л. гранулированного чеснока','¼ ч. л. соли, по вкусу','200 г тёртого веганского сыра'],steps:['Разогрейте духовку до 220 °C и застелите противень бумагой для выпечки.','Смешайте измельчённые томаты, оливковое масло, орегано, гранулированный чеснок и соль.','Выложите тортильи в один слой, смажьте тонким слоем соуса и посыпьте веганским сыром. При необходимости выпекайте партиями.','Выпекайте 7–10 минут, пока края не станут хрустящими. Проверьте через 7 минут и подавайте горячими.'],note:'Если тортилья очень тонкая, не кладите много соуса. Время приготовления не учитывает выпечку дополнительных партий.'}
+}];
+const ui={
+ he:{name:'מתכונים מהבית',intro:'מתכונים ששווה להכין שוב, בעברית וברוסית.',tag:'ספר המתכונים',list:'כל המתכונים',search:'חיפוש מתכון או מרכיב',none:'לא נמצאו מתכונים מתאימים.',back:'לכל המתכונים',ingredients:'מצרכים',steps:'אופן ההכנה',minutes:n=>n+' דקות',servings:n=>n+' מנות',pizzas:n=>n+' פיצות',demo:'מתכון לדוגמה',language:'בחירת שפה',print:'הדפסה',footer:'ספר מתכונים בעברית וברוסית'},
+ ru:{name:'Домашние рецепты',intro:'Рецепты, которые хочется приготовить снова. На русском и иврите.',tag:'Книга рецептов',list:'Все рецепты',search:'Поиск по названию или ингредиенту',none:'Подходящих рецептов нет.',back:'Все рецепты',ingredients:'Ингредиенты',steps:'Приготовление',minutes:n=>n+' мин',servings:n=>n+' порций',pizzas:n=>n+' пицц',demo:'Пример рецепта',language:'Выбор языка',print:'Печать',footer:'Книга рецептов на русском и иврите'}
+};
+const $=s=>document.querySelector(s);
+function el(tag,value,options={}){const n=document.createElement(tag);if(value!==null)n.textContent=value;for(const [k,v] of Object.entries(options))n.setAttribute(k,v);return n}
+function route(){const [lang,id]=location.hash.slice(1).split('/');return {lang:lang==='ru'?'ru':'he',id:id||''}}
+function link(lang,id=''){return '#'+lang+(id?'/'+id:'')}
+function render(){
+ const {lang,id}=route(),t=ui[lang],other=lang==='he'?'ru':'he',r=recipes.find(x=>x.id===id);
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
+ document.title=r?r[lang].title+' · '+t.name:t.name;
+ const brand=$('#brand');brand.href=link(lang);brand.textContent=t.name;
+ $('#footer').textContent=t.footer;const nav=$('#languages');nav.setAttribute('aria-label',t.language);
+ nav.replaceChildren(...[['he','עברית'],['ru','Русский']].map(([l,title])=>el('a',title,{href:link(l,r?.id),lang:l,dir:l==='he'?'rtl':'ltr','aria-current':String(l===lang)})));
+ const root=$('#app');root.replaceChildren();
+ if(!r){
+  const hero=el('section',null,{class:'hero'});hero.append(el('span',t.tag,{class:'kicker'}),el('h1',t.name),el('p',t.intro));root.append(hero);
+  const cat=el('section',null,{class:'catalog'}),grid=el('div',null,{class:'grid','aria-live':'polite'}),search=el('input',null,{id:'recipe-search',type:'search',autocomplete:'off'});
+  cat.append(el('h2',t.list),el('label',t.search,{for:'recipe-search'}),search,grid);root.append(cat);
+  function filter(){const query=search.value.toLocaleLowerCase().trim().replaceAll('ё','е');const found=recipes.filter(item=>['he','ru'].some(l=>[item[l].title,...item[l].ingredients].join(' ').toLocaleLowerCase().replaceAll('ё','е').includes(query)));
+   grid.replaceChildren(...found.map(item=>{const c=el('a',null,{href:link(lang,item.id),class:'card'});if(item.demo)c.append(el('span',t.demo,{class:'tag'}));c.append(el('h3',item[lang].title),el('p',item[lang].description),el('p',item[other].title,{lang:other,dir:other==='he'?'rtl':'ltr',class:'other'}));return c}));if(!found.length)grid.append(el('p',t.none))}
+  search.addEventListener('input',filter);filter();return
+ }
+ const copy=r[lang], article=el('article',null),head=el('div',null,{class:'recipehead'});
+ root.append(el('a',t.back,{href:link(lang),class:'back'}),article);
+ if(r.demo)head.append(el('span',t.demo,{class:'tag'}));
+ const stats=el('div',null,{class:'stats'});stats.append(el('span',t.minutes(r.minutes)),el('span',t[r.unit||'servings'](r.servings)));
+ head.append(el('h1',copy.title),el('p',copy.description,{class:'intro'}),stats);article.append(head);
+ const cols=el('div',null,{class:'cols'});article.append(cols);
+ for(const [label,items,kind] of [[t.ingredients,copy.ingredients,'ul'],[t.steps,copy.steps,'ol']]){const s=el('section',null),list=el(kind,null);list.append(...items.map(x=>el('li',x)));s.append(el('h2',label),list);cols.append(s)}
+ if(copy.note)article.append(el('p',copy.note,{class:'note'}));
+ const actions=el('div',null,{class:'actions'}),print=el('button',t.print,{type:'button',class:'button'});print.addEventListener('click',()=>window.print());actions.append(print);article.append(actions);
+}
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+render();
+</script>
+</body>
+</html>
