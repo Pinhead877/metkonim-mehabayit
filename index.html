@@ -25,11 +25,12 @@ input{width:100%;max-width:29rem;border:1px solid var(--border);border-radius:.5
 .back{display:inline-block;color:var(--accent);margin-bottom:1rem}article{background:var(--white);padding:clamp(1rem,4vw,2.4rem);border:1px solid var(--border);border-radius:1rem}
 .recipehead{border-block-end:1px solid var(--border);padding-block-end:1rem}.stats,.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-block-start:1rem;align-items:center}
 .stats span{padding:.2rem .6rem;background:var(--lightgreen);border-radius:.4rem;color:var(--green)}.cols{display:grid;grid-template-columns:1fr 1.55fr;gap:2rem}.cols h2{font-size:1.24rem;margin-bottom:.45rem}.cols ol,.cols ul{padding-inline-start:1.45rem;margin-block-start:.3rem}.cols li{margin-block-end:.5rem}
+.serving-picker{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:.85rem}.serving-picker label{font-weight:700}.stepper{display:inline-flex;align-items:center;gap:.35rem;direction:ltr}.stepper .button{min-width:44px;padding:0;font-size:1.25rem}.stepper .button:disabled{opacity:.45;cursor:default}.stepper input{width:4.25rem;height:44px;text-align:center;margin:0;padding:.25rem;appearance:textfield}.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{appearance:none;margin:0}.cols h3{font-size:1rem;margin:.65rem 0 .25rem}
 .note{border-inline-start:3px solid var(--accent);padding:.5rem .75rem;background:var(--paper);color:var(--muted)}
 footer{font-size:.88rem;color:var(--muted);border-block-start:1px solid var(--border);padding-block:1rem}
 @media(max-width:640px){.cols{grid-template-columns:1fr;gap:0}.wrap{width:calc(100% - 1.25rem)}}
 @media(max-width:345px){header .wrap{flex-wrap:wrap;padding-block:.45rem}}
-@media print{header,footer,.actions,.back{display:none!important}body,article{background:#fff;color:#000}article{border:0;padding:0}.wrap{width:100%}main{padding:0}}
+@media print{header,footer,.actions,.back,.serving-picker{display:none!important}body,article{background:#fff;color:#000}article{border:0;padding:0}.wrap{width:100%}main{padding:0}}
 </style>
 </head>
 <body>
@@ -38,15 +39,49 @@ footer{font-size:.88rem;color:var(--muted);border-block-start:1px solid var(--bo
 <footer><div id="footer" class="wrap"></div></footer>
 <script>
 'use strict';
-// Add one object per tested recipe. Keep measurements and steps aligned in he and ru.
+// Amounts are shared between languages and refer to the recipe's base yield.
 const recipes = [{
- id:'tortilla-pizza', demo:true, minutes:20, servings:8, unit:'pizzas',
- he:{title:'פיצה טבעונית על טורטייה',description:'בסיס פריך, רוטב עגבניות מהיר ושום גבישי.',ingredients:['8 טורטיות','240 מ״ל עגבניות מרוסקות','כף שמן זית','כפית אורגנו יבש','חצי כפית שום גבישי','רבע כפית מלח, לפי הטעם','200 גרם גבינה טבעונית מגוררת'],steps:['מחממים תנור ל־220 מעלות ומרפדים תבנית בנייר אפייה.','מערבבים עגבניות מרוסקות, שמן זית, אורגנו, שום גבישי ומלח.','מניחים את הטורטיות בשכבה אחת, מורחים שכבה דקה של רוטב ומפזרים גבינה טבעונית. אופים בנגלות לפי הצורך.','אופים 7–10 דקות, עד שהשוליים פריכים. בודקים אחרי 7 דקות ומגישים חם.'],note:'אם הטורטייה דקה במיוחד, אל תעמיסו רוטב. זמן ההכנה לא כולל נגלות נוספות.'},
- ru:{title:'Веганская пицца на тортилье',description:'Хрустящая основа, быстрый томатный соус и гранулированный чеснок.',ingredients:['8 тортилий','240 мл измельчённых томатов','1 ст. л. оливкового масла','1 ч. л. сушёного орегано','½ ч. л. гранулированного чеснока','¼ ч. л. соли, по вкусу','200 г тёртого веганского сыра'],steps:['Разогрейте духовку до 220 °C и застелите противень бумагой для выпечки.','Смешайте измельчённые томаты, оливковое масло, орегано, гранулированный чеснок и соль.','Выложите тортильи в один слой, смажьте тонким слоем соуса и посыпьте веганским сыром. При необходимости выпекайте партиями.','Выпекайте 7–10 минут, пока края не станут хрустящими. Проверьте через 7 минут и подавайте горячими.'],note:'Если тортилья очень тонкая, не кладите много соуса. Время приготовления не учитывает выпечку дополнительных партий.'}
+ id:'tortilla-pizza', minutes:30, servings:8, unit:'pizzas',
+ ingredients:[
+  {amount:8, he:'טורטיות כוסמין', ru:'шт. тортильи из спельты'},
+  {amount:400, he:'גרם גבינה טבעונית מגוררת', ru:'г тёртого веганского сыра'},
+  {amount:1, he:'סלסילות פטריות שמפיניון', ru:'уп. шампиньонов', search:{ru:'шампиньоны грибы'}},
+  {amount:[120,150], he:'גרם זיתים שחורים פרוסים', ru:'г нарезанных чёрных оливок'},
+  {amount:1, he:'כפות שמן זית לטיגון הפטריות', ru:'ст. л. оливкового масла для жарки грибов'},
+  {group:'sauce', amount:400, he:'גרם עגבניות קצוצות', ru:'г рубленых томатов'},
+  {group:'sauce', amount:3.2, he:'כפות רסק עגבניות', ru:'ст. л. томатной пасты'},
+  {group:'sauce', amount:1.6, he:'כפות שמן זית', ru:'ст. л. оливкового масла'},
+  {group:'sauce', amount:1.6, he:'כפיות שום גבישי', ru:'ч. л. гранулированного чеснока'},
+  {group:'sauce', amount:3.2, he:'כפיות אורגנו יבש', ru:'ч. л. сушёного орегано'},
+  {group:'sauce', amount:0.8, he:'כפיות בזיליקום יבש', ru:'ч. л. сушёного базилика'},
+  {group:'sauce', amount:0.4, he:'כפיות פלפל שחור', ru:'ч. л. чёрного перца'}
+ ],
+ he:{title:'פיצה טבעונית על טורטיית כוסמין',description:'בסיס פריך, רוטב עגבניות סמיך, פטריות וזיתים.',steps:[
+  'מחממים תנור ל־200 מעלות במצב טורבו ומרפדים תבניות בנייר אפייה.',
+  'מערבבים את כל מרכיבי הרוטב בסיר קטן ומבשלים ללא מכסה על אש בינונית 8–10 דקות, עד שהרוטב מסמיך. אין צורך לטגן את השום מראש.',
+  'פורסים את הפטריות ומטגנים בשמן הזית 5–7 דקות, עד שהנוזלים מתאדים. מסננים היטב את הזיתים.',
+  'מניחים את הטורטיות בשכבה אחת ואופים 2–3 דקות. אפשר להבריש במעט שמן זית לפני האפייה.',
+  'מחלקים את הרוטב, הגבינה, הפטריות והזיתים באופן שווה בין הטורטיות. מורחים את הרוטב בשכבה אחידה.',
+  'אופים 5–8 דקות, עד שהשוליים מזהיבים. אם צריך, מפעילים גריל עליון לדקה בהשגחה. מעבירים לרשת לצינון של כדקה.'
+ ],note:'אין צורך להוסיף מלח לרוטב: הגבינה והזיתים כבר מלוחים. אופים בנגלות אם אין מקום בתנור.'},
+ ru:{title:'Веганская пицца на тортилье из спельты',description:'Хрустящая основа, густой томатный соус, грибы и оливки.',steps:[
+  'Разогрейте духовку до 200 °C в режиме конвекции и застелите противни бумагой для выпечки.',
+  'Смешайте все ингредиенты для соуса в небольшой кастрюле. Готовьте без крышки на среднем огне 8–10 минут, пока соус не загустеет. Чеснок отдельно обжаривать не нужно.',
+  'Нарежьте шампиньоны и обжарьте в оливковом масле 5–7 минут, пока не испарится жидкость. Хорошо слейте рассол с оливок.',
+  'Разложите тортильи в один слой и запекайте 2–3 минуты. Перед выпечкой их можно слегка смазать оливковым маслом.',
+  'Равномерно распределите соус, сыр, грибы и оливки между тортильями. Смажьте тортильи ровным слоем соуса.',
+  'Запекайте 5–8 минут, пока края не подрумянятся. При необходимости включите верхний гриль на минуту и следите, чтобы края не подгорели. Остудите на решётке около минуты.'
+ ],note:'Соус можно не солить: сыр и оливки уже солёные. Если всё не помещается в духовку, выпекайте партиями.'}
 }];
+const selectedServings=new Map(), maxServings=99;
+const pizzaForms=new Intl.PluralRules('ru');
+function formatAmount(amount, ratio, locale){
+ const fmt=new Intl.NumberFormat(locale,{maximumFractionDigits:2});
+ return Array.isArray(amount) ? amount.map(n=>fmt.format(n*ratio)).join('–') : fmt.format(amount*ratio);
+}
 const ui={
- he:{name:'מתכונים מהבית',intro:'מתכונים ששווה להכין שוב, בעברית וברוסית.',tag:'ספר המתכונים',list:'כל המתכונים',search:'חיפוש מתכון או מרכיב',none:'לא נמצאו מתכונים מתאימים.',back:'לכל המתכונים',ingredients:'מצרכים',steps:'אופן ההכנה',minutes:n=>n+' דקות',servings:n=>n+' מנות',pizzas:n=>n+' פיצות',demo:'מתכון לדוגמה',language:'בחירת שפה',print:'הדפסה',footer:'ספר מתכונים בעברית וברוסית'},
- ru:{name:'Домашние рецепты',intro:'Рецепты, которые хочется приготовить снова. На русском и иврите.',tag:'Книга рецептов',list:'Все рецепты',search:'Поиск по названию или ингредиенту',none:'Подходящих рецептов нет.',back:'Все рецепты',ingredients:'Ингредиенты',steps:'Приготовление',minutes:n=>n+' мин',servings:n=>n+' порций',pizzas:n=>n+' пицц',demo:'Пример рецепта',language:'Выбор языка',print:'Печать',footer:'Книга рецептов на русском и иврите'}
+ he:{name:'מתכונים מהבית',intro:'מתכונים ששווה להכין שוב, בעברית וברוסית.',tag:'ספר המתכונים',list:'כל המתכונים',search:'חיפוש מתכון או מרכיב',none:'לא נמצאו מתכונים מתאימים.',back:'לכל המתכונים',ingredients:'מצרכים',steps:'אופן ההכנה',minutes:n=>n+' דקות',servings:n=>n+' מנות',pizzas:n=>n===1?'פיצה אחת':n+' פיצות',yieldLabel:'מספר פיצות',yieldDefault:'מספר מנות',decrease:'להפחית יחידה',increase:'להוסיף יחידה',sauce:'לרוטב',demo:'מתכון לדוגמה',language:'בחירת שפה',print:'הדפסה',footer:'ספר מתכונים בעברית וברוסית'},
+ ru:{name:'Домашние рецепты',intro:'Рецепты, которые хочется приготовить снова. На русском и иврите.',tag:'Книга рецептов',list:'Все рецепты',search:'Поиск по названию или ингредиенту',none:'Подходящих рецептов нет.',back:'Все рецепты',ingredients:'Ингредиенты',steps:'Приготовление',minutes:n=>n+' мин',servings:n=>n+' порций',pizzas:n=>n+' '+({one:'пицца',few:'пиццы',many:'пицц',other:'пиццы'}[pizzaForms.select(n)]),yieldLabel:'Количество пицц',yieldDefault:'Количество порций',decrease:'Уменьшить количество на один',increase:'Увеличить количество на один',sauce:'Для соуса',demo:'Пример рецепта',language:'Выбор языка',print:'Печать',footer:'Книга рецептов на русском и иврите'}
 };
 const $=s=>document.querySelector(s);
 function el(tag,value,options={}){const n=document.createElement(tag);if(value!==null)n.textContent=value;for(const [k,v] of Object.entries(options))n.setAttribute(k,v);return n}
@@ -64,17 +99,44 @@ function render(){
   const hero=el('section',null,{class:'hero'});hero.append(el('span',t.tag,{class:'kicker'}),el('h1',t.name),el('p',t.intro));root.append(hero);
   const cat=el('section',null,{class:'catalog'}),grid=el('div',null,{class:'grid','aria-live':'polite'}),search=el('input',null,{id:'recipe-search',type:'search',autocomplete:'off'});
   cat.append(el('h2',t.list),el('label',t.search,{for:'recipe-search'}),search,grid);root.append(cat);
-  function filter(){const query=search.value.toLocaleLowerCase().trim().replaceAll('ё','е');const found=recipes.filter(item=>['he','ru'].some(l=>[item[l].title,...item[l].ingredients].join(' ').toLocaleLowerCase().replaceAll('ё','е').includes(query)));
+  function filter(){const query=search.value.toLocaleLowerCase().trim().replaceAll('ё','е');const found=recipes.filter(item=>['he','ru'].some(l=>[item[l].title,...item.ingredients.flatMap(x=>[x[l],x.search?.[l]??''])].join(' ').toLocaleLowerCase().replaceAll('ё','е').includes(query)));
    grid.replaceChildren(...found.map(item=>{const c=el('a',null,{href:link(lang,item.id),class:'card'});if(item.demo)c.append(el('span',t.demo,{class:'tag'}));c.append(el('h3',item[lang].title),el('p',item[lang].description),el('p',item[other].title,{lang:other,dir:other==='he'?'rtl':'ltr',class:'other'}));return c}));if(!found.length)grid.append(el('p',t.none))}
   search.addEventListener('input',filter);filter();return
  }
  const copy=r[lang], article=el('article',null),head=el('div',null,{class:'recipehead'});
  root.append(el('a',t.back,{href:link(lang),class:'back'}),article);
  if(r.demo)head.append(el('span',t.demo,{class:'tag'}));
- const stats=el('div',null,{class:'stats'});stats.append(el('span',t.minutes(r.minutes)),el('span',t[r.unit||'servings'](r.servings)));
- head.append(el('h1',copy.title),el('p',copy.description,{class:'intro'}),stats);article.append(head);
- const cols=el('div',null,{class:'cols'});article.append(cols);
- for(const [label,items,kind] of [[t.ingredients,copy.ingredients,'ul'],[t.steps,copy.steps,'ol']]){const s=el('section',null),list=el(kind,null);list.append(...items.map(x=>el('li',x)));s.append(el('h2',label),list);cols.append(s)}
+ const stats=el('div',null,{class:'stats'}),yieldBadge=el('span',null,{'aria-live':'polite'});
+ stats.append(el('span',t.minutes(r.minutes)),yieldBadge);
+ const pick=el('div',null,{class:'serving-picker'}),controls=el('div',null,{class:'stepper'});
+ const amount=el('input',null,{type:'number',id:'serving-count',min:'1',max:String(maxServings),step:'1',inputmode:'numeric'});
+ const less=el('button','−',{type:'button',class:'button','aria-label':t.decrease}),more=el('button','+',{type:'button',class:'button','aria-label':t.increase});
+ controls.append(less,amount,more);
+ pick.append(el('label',r.unit==='pizzas'?t.yieldLabel:t.yieldDefault,{for:'serving-count'}),controls);
+ head.append(el('h1',copy.title),el('p',copy.description,{class:'intro'}),stats,pick);article.append(head);
+ const cols=el('div',null,{class:'cols'}),ingredients=el('section',null),steps=el('section',null),stepsList=el('ol',null);
+ stepsList.append(...copy.steps.map(x=>el('li',x)));steps.append(el('h2',t.steps),stepsList);
+ cols.append(ingredients,steps);article.append(cols);
+ let count=selectedServings.get(r.id)??r.servings;
+ function refresh(n){
+  count=n;selectedServings.set(r.id,n);
+  if(amount.valueAsNumber!==n)amount.value=String(n);
+  less.disabled=n<=1;more.disabled=n>=maxServings;
+  yieldBadge.textContent=t[r.unit||'servings'](n);
+  ingredients.replaceChildren(el('h2',t.ingredients));
+  let group=null,list=null;
+  for(const entry of r.ingredients){
+   const next=entry.group??'';
+   if(next!==group){group=next;if(group)ingredients.append(el('h3',t[group]));list=el('ul',null);ingredients.append(list)}
+   list.append(el('li',formatAmount(entry.amount,n/r.servings,lang)+' '+entry[lang]));
+  }
+ }
+ less.addEventListener('click',()=>{if(count>1)refresh(count-1)});
+ more.addEventListener('click',()=>{if(count<maxServings)refresh(count+1)});
+ amount.addEventListener('input',()=>{const n=amount.valueAsNumber;if(Number.isInteger(n)&&n>=1&&n<=maxServings)refresh(n)});
+ amount.addEventListener('change',()=>{const n=amount.valueAsNumber;refresh(Number.isFinite(n)?Math.min(maxServings,Math.max(1,Math.round(n))):count)});
+ amount.addEventListener('blur',()=>{if(amount.valueAsNumber!==count)amount.value=String(count)});
+ refresh(count);
  if(copy.note)article.append(el('p',copy.note,{class:'note'}));
  const actions=el('div',null,{class:'actions'}),print=el('button',t.print,{type:'button',class:'button'});print.addEventListener('click',()=>window.print());actions.append(print);article.append(actions);
 }
