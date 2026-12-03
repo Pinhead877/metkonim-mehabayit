@@ -26,11 +26,12 @@ input{width:100%;max-width:29rem;border:1px solid var(--border);border-radius:.5
 .recipehead{border-block-end:1px solid var(--border);padding-block-end:1rem}.stats,.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-block-start:1rem;align-items:center}
 .stats span{padding:.2rem .6rem;background:var(--lightgreen);border-radius:.4rem;color:var(--green)}.cols{display:grid;grid-template-columns:1fr 1.55fr;gap:2rem}.cols h2{font-size:1.24rem;margin-bottom:.45rem}.cols ol,.cols ul{padding-inline-start:1.45rem;margin-block-start:.3rem}.cols li{margin-block-end:.5rem}
 .serving-picker{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:.85rem}.serving-picker label{font-weight:700}.stepper{display:inline-flex;align-items:center;gap:.35rem;direction:ltr}.stepper .button{min-width:44px;padding:0;font-size:1.25rem}.stepper .button:disabled{opacity:.45;cursor:default}.stepper input{width:4.25rem;height:44px;text-align:center;margin:0;padding:.25rem;appearance:textfield}.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{appearance:none;margin:0}.cols h3{font-size:1rem;margin:.65rem 0 .25rem}
+.diameter-hint{color:var(--muted);font-size:.9rem;margin:.35rem 0 0}
 .note{border-inline-start:3px solid var(--accent);padding:.5rem .75rem;background:var(--paper);color:var(--muted)}
 footer{font-size:.88rem;color:var(--muted);border-block-start:1px solid var(--border);padding-block:1rem}
 @media(max-width:640px){.cols{grid-template-columns:1fr;gap:0}.wrap{width:calc(100% - 1.25rem)}}
 @media(max-width:345px){header .wrap{flex-wrap:wrap;padding-block:.45rem}}
-@media print{header,footer,.actions,.back,.serving-picker{display:none!important}body,article{background:#fff;color:#000}article{border:0;padding:0}.wrap{width:100%}main{padding:0}}
+@media print{header,footer,.actions,.back,.serving-picker,.diameter-hint{display:none!important}body,article{background:#fff;color:#000}article{border:0;padding:0}.wrap{width:100%}main{padding:0}}
 </style>
 </head>
 <body>
@@ -41,9 +42,9 @@ footer{font-size:.88rem;color:var(--muted);border-block-start:1px solid var(--bo
 'use strict';
 // Amounts are shared between languages and refer to the recipe's base yield.
 const recipes = [{
- id:'tortilla-pizza', minutes:30, servings:8, unit:'pizzas',
+ id:'tortilla-pizza', minutes:30, servings:8, unit:'pizzas', diameter:20,
  ingredients:[
-  {amount:8, he:'טורטיות כוסמין', ru:'шт. тортильи из спельты'},
+  {amount:8, countOnly:true, he:'טורטיות כוסמין', ru:'шт. тортильи из спельты'},
   {amount:400, he:'גרם גבינה טבעונית מגוררת', ru:'г тёртого веганского сыра'},
   {amount:1, he:'סלסילות פטריות שמפיניון', ru:'уп. шампиньонов', search:{ru:'шампиньоны грибы'}},
   {amount:[120,150], he:'גרם זיתים שחורים פרוסים', ru:'г нарезанных чёрных оливок'},
@@ -73,15 +74,16 @@ const recipes = [{
   'Запекайте 5–8 минут, пока края не подрумянятся. При необходимости включите верхний гриль на минуту и следите, чтобы края не подгорели. Остудите на решётке около минуты.'
  ],note:'Соус можно не солить: сыр и оливки уже солёные. Если всё не помещается в духовку, выпекайте партиями.'}
 }];
-const selectedServings=new Map(), maxServings=99;
+const selectedServings=new Map(), selectedDiameters=new Map(), maxServings=99;
+const minDiameter=5, maxDiameter=60;
 const pizzaForms=new Intl.PluralRules('ru');
 function formatAmount(amount, ratio, locale){
- const fmt=new Intl.NumberFormat(locale,{maximumFractionDigits:2});
+ const fmt=new Intl.NumberFormat(locale,{maximumFractionDigits:4});
  return Array.isArray(amount) ? amount.map(n=>fmt.format(n*ratio)).join('–') : fmt.format(amount*ratio);
 }
 const ui={
- he:{name:'מתכונים מהבית',intro:'מתכונים ששווה להכין שוב, בעברית וברוסית.',tag:'ספר המתכונים',list:'כל המתכונים',search:'חיפוש מתכון או מרכיב',none:'לא נמצאו מתכונים מתאימים.',back:'לכל המתכונים',ingredients:'מצרכים',steps:'אופן ההכנה',minutes:n=>n+' דקות',servings:n=>n+' מנות',pizzas:n=>n===1?'פיצה אחת':n+' פיצות',yieldLabel:'מספר פיצות',yieldDefault:'מספר מנות',decrease:'להפחית יחידה',increase:'להוסיף יחידה',sauce:'לרוטב',demo:'מתכון לדוגמה',language:'בחירת שפה',print:'הדפסה',footer:'ספר מתכונים בעברית וברוסית'},
- ru:{name:'Домашние рецепты',intro:'Рецепты, которые хочется приготовить снова. На русском и иврите.',tag:'Книга рецептов',list:'Все рецепты',search:'Поиск по названию или ингредиенту',none:'Подходящих рецептов нет.',back:'Все рецепты',ingredients:'Ингредиенты',steps:'Приготовление',minutes:n=>n+' мин',servings:n=>n+' порций',pizzas:n=>n+' '+({one:'пицца',few:'пиццы',many:'пицц',other:'пиццы'}[pizzaForms.select(n)]),yieldLabel:'Количество пицц',yieldDefault:'Количество порций',decrease:'Уменьшить количество на один',increase:'Увеличить количество на один',sauce:'Для соуса',demo:'Пример рецепта',language:'Выбор языка',print:'Печать',footer:'Книга рецептов на русском и иврите'}
+ he:{name:'מתכונים מהבית',intro:'מתכונים ששווה להכין שוב, בעברית וברוסית.',tag:'ספר המתכונים',list:'כל המתכונים',search:'חיפוש מתכון או מרכיב',none:'לא נמצאו מתכונים מתאימים.',back:'לכל המתכונים',ingredients:'מצרכים',steps:'אופן ההכנה',minutes:n=>n+' דקות',servings:n=>n+' מנות',pizzas:n=>n===1?'פיצה אחת':n+' פיצות',yieldLabel:'מספר פיצות',yieldDefault:'מספר מנות',decrease:'להפחית יחידה',increase:'להוסיף יחידה',sauce:'לרוטב',diameter:'קוטר טורטייה בס״מ',diameterPrint:n=>'קוטר '+n+' ס״מ',diameterHint:'כמות הרוטב והתוספות מחושבת לפי שטח הטורטייה (קוטר בריבוע). מספר הטורטיות לא משתנה.',demo:'מתכון לדוגמה',language:'בחירת שפה',print:'הדפסה',footer:'ספר מתכונים בעברית וברוסית'},
+ ru:{name:'Домашние рецепты',intro:'Рецепты, которые хочется приготовить снова. На русском и иврите.',tag:'Книга рецептов',list:'Все рецепты',search:'Поиск по названию или ингредиенту',none:'Подходящих рецептов нет.',back:'Все рецепты',ingredients:'Ингредиенты',steps:'Приготовление',minutes:n=>n+' мин',servings:n=>n+' порций',pizzas:n=>n+' '+({one:'пицца',few:'пиццы',many:'пицц',other:'пиццы'}[pizzaForms.select(n)]),yieldLabel:'Количество пицц',yieldDefault:'Количество порций',decrease:'Уменьшить количество на один',increase:'Увеличить количество на один',sauce:'Для соуса',diameter:'Диаметр тортильи, см',diameterPrint:n=>'Диаметр: '+n+' см',diameterHint:'Соус и начинка рассчитываются по площади тортильи (пропорционально квадрату её диаметра). Количество тортилий не меняется.',demo:'Пример рецепта',language:'Выбор языка',print:'Печать',footer:'Книга рецептов на русском и иврите'}
 };
 const $=s=>document.querySelector(s);
 function el(tag,value,options={}){const n=document.createElement(tag);if(value!==null)n.textContent=value;for(const [k,v] of Object.entries(options))n.setAttribute(k,v);return n}
@@ -114,6 +116,20 @@ function render(){
  controls.append(less,amount,more);
  pick.append(el('label',r.unit==='pizzas'?t.yieldLabel:t.yieldDefault,{for:'serving-count'}),controls);
  head.append(el('h1',copy.title),el('p',copy.description,{class:'intro'}),stats,pick);article.append(head);
+ const hasDiameter=Number.isFinite(r.diameter)&&r.diameter>0;
+ let diameter=selectedDiameters.get(r.id)??r.diameter;
+ let diameterInput,diameterBadge;
+ if(hasDiameter){
+  diameterInput=el('input',null,{type:'number',id:'tortilla-diameter',min:String(minDiameter),max:String(maxDiameter),step:'any',inputmode:'decimal','aria-describedby':'diameter-hint'});
+  diameterBadge=el('span',null);stats.append(diameterBadge);
+  const sizePick=el('div',null,{class:'serving-picker'}),sizeControls=el('div',null,{class:'stepper'});
+  sizeControls.append(diameterInput);
+  sizePick.append(el('label',t.diameter,{for:'tortilla-diameter'}),sizeControls);
+  head.append(sizePick,el('p',t.diameterHint,{class:'diameter-hint',id:'diameter-hint'}));
+  diameterInput.addEventListener('input',()=>{const d=diameterInput.valueAsNumber;if(d>=minDiameter&&d<=maxDiameter){diameter=d;refresh(count)}});
+  diameterInput.addEventListener('change',()=>{const d=diameterInput.valueAsNumber;if(Number.isFinite(d))diameter=Math.min(maxDiameter,Math.max(minDiameter,d));refresh(count)});
+  diameterInput.addEventListener('blur',()=>{if(diameterInput.valueAsNumber!==diameter)diameterInput.value=String(diameter)});
+ }
  const cols=el('div',null,{class:'cols'}),ingredients=el('section',null),steps=el('section',null),stepsList=el('ol',null);
  stepsList.append(...copy.steps.map(x=>el('li',x)));steps.append(el('h2',t.steps),stepsList);
  cols.append(ingredients,steps);article.append(cols);
@@ -123,12 +139,18 @@ function render(){
   if(amount.valueAsNumber!==n)amount.value=String(n);
   less.disabled=n<=1;more.disabled=n>=maxServings;
   yieldBadge.textContent=t[r.unit||'servings'](n);
+  const countRatio=n/r.servings, areaRatio=hasDiameter?(diameter/r.diameter)**2:1;
+  if(hasDiameter){
+   selectedDiameters.set(r.id,diameter);
+   if(diameterInput.valueAsNumber!==diameter)diameterInput.value=String(diameter);
+   diameterBadge.textContent=t.diameterPrint(new Intl.NumberFormat(lang,{maximumFractionDigits:4}).format(diameter));
+  }
   ingredients.replaceChildren(el('h2',t.ingredients));
   let group=null,list=null;
   for(const entry of r.ingredients){
    const next=entry.group??'';
    if(next!==group){group=next;if(group)ingredients.append(el('h3',t[group]));list=el('ul',null);ingredients.append(list)}
-   list.append(el('li',formatAmount(entry.amount,n/r.servings,lang)+' '+entry[lang]));
+   list.append(el('li',formatAmount(entry.amount,countRatio*(entry.countOnly?1:areaRatio),lang)+' '+entry[lang]));
   }
  }
  less.addEventListener('click',()=>{if(count>1)refresh(count-1)});
