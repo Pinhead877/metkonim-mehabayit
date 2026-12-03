@@ -46,7 +46,7 @@ const recipes = [{
  ingredients:[
   {amount:8, countOnly:true, he:'טורטיות כוסמין', ru:'шт. тортильи из спельты'},
   {amount:400, he:'גרם גבינה טבעונית מגוררת', ru:'г тёртого веганского сыра'},
-  {amount:1, he:'סלסילות פטריות שמפיניון', ru:'уп. шампиньонов', search:{ru:'шампиньоны грибы'}},
+  {amount:1.6, he:'סלסלות פטריות שמפיניון', heOne:'סלסלת פטריות שמפיניון', ru:'уп. шампиньонов', search:{ru:'шампиньоны грибы'}},
   {amount:[120,150], he:'גרם זיתים שחורים פרוסים', ru:'г нарезанных чёрных оливок'},
   {amount:1, he:'כפות שמן זית לטיגון הפטריות', ru:'ст. л. оливкового масла для жарки грибов'},
   {group:'sauce', amount:400, he:'גרם עגבניות קצוצות', ru:'г рубленых томатов'},
@@ -150,7 +150,7 @@ function render(){
   for(const entry of r.ingredients){
    const next=entry.group??'';
    if(next!==group){group=next;if(group)ingredients.append(el('h3',t[group]));list=el('ul',null);ingredients.append(list)}
-   list.append(el('li',formatAmount(entry.amount,countRatio*(entry.countOnly?1:areaRatio),lang)+' '+entry[lang]));
+   list.append(el('li',formatAmount(entry.amount,countRatio*(entry.countOnly?1:areaRatio),lang)+' '+(entry.amount*countRatio*(entry.countOnly?1:areaRatio)===1?(entry[lang+'One']??entry[lang]):entry[lang])));
   }
  }
  less.addEventListener('click',()=>{if(count>1)refresh(count-1)});
